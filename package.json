@@ -1,0 +1,19 @@
+{
+  "name": "mi_note_mcp",
+  "module": "src/index.ts",
+  "bin": {
+    "mi-note-mcp": "src/index.ts"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.18.2",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
