@@ -77,11 +77,21 @@ export class NotesCache {
   }
 
   upsertNote(note: NoteEntry): void {
-    this.notes.set(note.id, note);
+    const normalized: NoteEntry = {
+      ...note,
+      id: String(note.id),
+      folderId: String(note.folderId ?? "0"),
+    };
+    this.notes.set(normalized.id, normalized);
   }
 
   upsertFolder(folder: FolderEntry): void {
-    this.folders.set(folder.id, folder);
+    const normalized: FolderEntry = {
+      ...folder,
+      id: String(folder.id),
+      folderId: String(folder.folderId ?? "0"),
+    };
+    this.folders.set(normalized.id, normalized);
   }
 
   removeNote(id: string): void {
@@ -133,18 +143,20 @@ export class NotesCache {
     }
 
     data.entries.forEach((entry) => {
+      const id = String(entry.id);
       if (entry.status === "deleted") {
-        this.notes.delete(entry.id);
+        this.notes.delete(id);
       } else {
-        this.notes.set(entry.id, entry);
+        this.upsertNote(entry);
       }
     });
 
     data.folders.forEach((folder) => {
+      const id = String(folder.id);
       if (folder.status === "deleted") {
-        this.folders.delete(folder.id);
+        this.folders.delete(id);
       } else {
-        this.folders.set(folder.id, folder);
+        this.upsertFolder(folder);
       }
     });
 
@@ -167,10 +179,10 @@ export class NotesCache {
 
   private applySnapshot(snapshot: FullPageData): void {
     this.notes.clear();
-    snapshot.entries.forEach((note) => this.notes.set(note.id, note));
+    snapshot.entries.forEach((note) => this.upsertNote(note));
 
     this.folders.clear();
-    snapshot.folders.forEach((folder) => this.folders.set(folder.id, folder));
+    snapshot.folders.forEach((folder) => this.upsertFolder(folder));
 
     this.syncTag = snapshot.syncTag;
     this.lastSync = Date.now();
