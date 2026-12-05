@@ -4,7 +4,7 @@ import { ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ContentConverter } from "../converter";
 import { XiaomiNoteClient } from "../client";
 import { NotesCache } from "../cache";
-import { buildNotesListItem, deriveNoteTitle } from "../note";
+import { buildNotesListItem, deriveNoteTitle, noteContentToMarkdown } from "../note";
 
 export function registerNoteDetailResource(
   server: McpServer,
@@ -48,7 +48,7 @@ export function registerNoteDetailResource(
       const note = response.data.entry;
       cache.upsertNote(note);
       const title = deriveNoteTitle(note, converter);
-      const markdown = converter.xmlToMarkdown(note.content ?? note.snippet ?? "");
+      const markdown = noteContentToMarkdown(note, converter);
       const fullText = title ? `# ${title}\n\n${markdown}` : markdown;
 
       return {

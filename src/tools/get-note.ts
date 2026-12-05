@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { ContentConverter } from "../converter";
 import { XiaomiNoteClient } from "../client";
-import { deriveNoteTitle } from "../note";
+import { deriveNoteTitle, noteContentToMarkdown } from "../note";
 import { NotesCache } from "../cache";
 
 export function registerGetNoteTool(
@@ -25,7 +25,7 @@ export function registerGetNoteTool(
       const note = response.data.entry;
       cache.upsertNote(note);
       const title = deriveNoteTitle(note, converter);
-      const markdown = converter.xmlToMarkdown(note.content ?? note.snippet ?? "");
+      const markdown = noteContentToMarkdown(note, converter);
 
       const header = title ? `# ${title}\n\n` : "";
       return {

@@ -5,7 +5,7 @@ import type { ContentConverter } from "../converter";
 import type { XiaomiNoteClient } from "../client";
 import { NotesCache } from "../cache";
 import type { WriteNoteEntry } from "../types";
-import { buildExtraInfoString, extractSnippetFromXml } from "../note";
+import { buildExtraInfoString, extractSnippetFromMarkdown } from "../note";
 
 interface CreateNoteArgs {
   title?: string;
@@ -17,13 +17,13 @@ interface CreateNoteArgs {
 export function registerCreateNoteTool(
   server: McpServer,
   client: XiaomiNoteClient,
-  converter: ContentConverter,
+  _converter: ContentConverter,
   cache: NotesCache,
 ): void {
   server.registerTool(
     "create_note",
     {
-      description: "创建一条新的笔记",
+      description: "创建一条新的新版（mdNote）笔记",
       inputSchema: {
         title: z.string().optional().describe("笔记标题，可选"),
         content: z.string().min(1, "笔记内容不能为空").describe("笔记 Markdown 内容"),
@@ -33,22 +33,23 @@ export function registerCreateNoteTool(
     },
     async ({ title, content, folderId = "0", colorId = 0 }: CreateNoteArgs) => {
       const now = Date.now();
-      const xmlContent = converter.markdownToXml(content);
+      const markdownContent = content.replace(/\r\n/g, "\n");
 
       const entry: WriteNoteEntry = {
+        type: "mdNote",
         colorId,
         folderId,
         createDate: now,
         modifyDate: now,
-        content: xmlContent,
+        content: markdownContent,
         alertDate: 0,
         setting: {
           themeId: 0,
           stickyTime: 0,
           version: 0,
         },
-        extraInfo: buildExtraInfoString(title),
-        snippet: extractSnippetFromXml(xmlContent),
+        extraInfo: buildExtraInfoString(title ?? "", undefined, { isV2MdNote: true }),
+        snippet: extractSnippetFromMarkdown(markdownContent),
       };
 
       const created = await client.createNote(entry);

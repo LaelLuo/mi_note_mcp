@@ -22,7 +22,7 @@ const DEFAULT_BASE_URL = "https://i.mi.com";
 const DEFAULT_HEADERS: Record<string, string> = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
   Accept: "*/*",
-  Referer: "https://i.mi.com/note/h5",
+  Referer: "https://i.mi.com/note",
 };
 
 export interface XiaomiNoteClientOptions {
@@ -43,13 +43,13 @@ export class XiaomiNoteClient {
 
   async fetchFullPage(limit = 200): Promise<FullPageResponse> {
     const ts = Date.now();
-    const path = `/note/full/page?ts=${ts}&limit=${limit}`;
+    const path = `/note/v2/full/page?ts=${ts}&limit=${limit}`;
     return this.request<FullPageResponse>(path, { method: "GET" });
   }
 
   async getNote(noteId: string): Promise<NoteDetailResponse> {
     const ts = Date.now();
-    const path = `/note/note/${encodeURIComponent(noteId)}/?ts=${ts}`;
+    const path = `/note/v2/note/${encodeURIComponent(noteId)}/?ts=${ts}`;
     return this.request<NoteDetailResponse>(path, { method: "GET" });
   }
 
@@ -59,7 +59,7 @@ export class XiaomiNoteClient {
       serviceToken: this.currentConfig.serviceToken,
     });
 
-    return this.request<CreateNoteResponse>("/note/note", {
+    return this.request<CreateNoteResponse>("/note/v2/note", {
       method: "POST",
       body: formBody,
       headers: {
@@ -74,7 +74,7 @@ export class XiaomiNoteClient {
       serviceToken: this.currentConfig.serviceToken,
     });
 
-    return this.request<NoteDetailResponse>(`/note/note/${encodeURIComponent(noteId)}`, {
+    return this.request<NoteDetailResponse>(`/note/v2/note/${encodeURIComponent(noteId)}`, {
       method: "POST",
       body: formBody,
       headers: {
@@ -90,7 +90,7 @@ export class XiaomiNoteClient {
       serviceToken: this.currentConfig.serviceToken,
     });
 
-    return this.request(`/note/full/${encodeURIComponent(noteId)}/delete`, {
+    return this.request(`/note/v2/full/${encodeURIComponent(noteId)}/delete`, {
       method: "POST",
       body: formBody,
       headers: {
@@ -106,7 +106,7 @@ export class XiaomiNoteClient {
         syncTag,
       },
     }));
-    const path = `/note/sync/full/?ts=${ts}&data=${data}&inactiveTime=10`;
+    const path = `/note/v2/sync/full/?ts=${ts}&data=${data}&inactiveTime=10`;
     return this.request<SyncFullResponse>(path, { method: "GET" });
   }
 
@@ -133,7 +133,7 @@ export class XiaomiNoteClient {
       serviceToken: this.currentConfig.serviceToken,
     });
 
-    return this.request<CreateFolderResponse>("/note/folder", {
+    return this.request<CreateFolderResponse>("/note/v2/folder", {
       method: "POST",
       body: formBody,
       headers: {
@@ -148,7 +148,7 @@ export class XiaomiNoteClient {
       serviceToken: this.currentConfig.serviceToken,
     });
 
-    return this.request<FolderDetailResponse>(`/note/folder/${encodeURIComponent(folderId)}`, {
+    return this.request<FolderDetailResponse>(`/note/v2/folder/${encodeURIComponent(folderId)}`, {
       method: "POST",
       body: formBody,
       headers: {
@@ -164,7 +164,7 @@ export class XiaomiNoteClient {
       serviceToken: this.currentConfig.serviceToken,
     });
 
-    return this.request(`/note/full/${encodeURIComponent(folderId)}/delete`, {
+    return this.request(`/note/v2/full/${encodeURIComponent(folderId)}/delete`, {
       method: "POST",
       body: formBody,
       headers: {

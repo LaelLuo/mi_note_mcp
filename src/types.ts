@@ -20,7 +20,7 @@ export interface NoteEntry {
   createDate: number;
   modifyDate: number;
   colorId: number;
-  type: "note";
+  type: "mdNote" | "note" | "mindMap" | string;
   folderId: string;
   subject: string;
   snippet: string;
@@ -35,6 +35,7 @@ export interface WriteNoteEntry {
   id?: string;
   tag?: string;
   status?: NoteStatus;
+  type?: "mdNote" | "note" | string;
   createDate: number;
   modifyDate: number;
   colorId: number;
