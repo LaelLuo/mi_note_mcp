@@ -17,17 +17,29 @@ export function registerDeleteNoteTool(
   server.registerTool(
     "delete_note",
     {
-      description: "删除指定 ID 的笔记",
+      description: "删除指定 ID 的笔记（自动处理先软删再永久删除，避免 51006 错误）",
       inputSchema: {
         id: z.string().min(1, "笔记 ID 不能为空"),
         purge: z.boolean().optional().describe("是否永久删除"),
       },
     },
     async ({ id, purge = false }: DeleteNoteArgs) => {
-      const cached = cache.getNote(id);
-      const tag = cached?.tag ?? (await client.getNote(id)).data.entry.tag;
+      const fresh = await client.getNote(id);
+      const tag = fresh.data.entry.tag;
 
-      await client.deleteNote(id, tag, purge);
+      const softRes = await client.deleteNote(id, tag, false);
+      if (softRes.code !== 0) {
+        throw new Error(`删除笔记 ${id} 失败：${softRes.description ?? softRes.result} (code=${softRes.code})`);
+      }
+
+      if (purge) {
+        const nextTag = softRes.data?.tag ?? tag;
+        const purgeRes = await client.deleteNote(id, nextTag, true);
+        if (purgeRes.code !== 0) {
+          throw new Error(`永久删除笔记 ${id} 失败：${purgeRes.description ?? purgeRes.result} (code=${purgeRes.code})`);
+        }
+      }
+
       cache.removeNote(id);
 
       server.sendResourceListChanged();
